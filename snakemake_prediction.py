@@ -167,3 +167,32 @@ rule btssfinder:
         """
         {SOFTWARE}/BTSSfinder -i {input.fasta} -o {output}
         """
+# -----------------------------------------------------------
+# P2CS – two-component system identification
+# -----------------------------------------------------------
+
+rule p2cs:
+    input:
+        fasta=f"{DATASET}/{{sample}}.fasta"
+    output:
+        f"{OUTDIR}/p2cs/{{sample}}.p2cs"
+    shell:
+        """
+        {SOFTWARE}/p2cs_local --in {input.fasta} --out {output}
+        """
+
+
+# -----------------------------------------------------------
+# BAGEL4 – bacteriocin detection
+# -----------------------------------------------------------
+
+rule bagel4:
+    input:
+        fasta = f"{DATASET}/{{sample}}.fasta"
+    output:
+        f"{OUTDIR}/bagel4/{{sample}}.bacteriocins"
+    shell:
+        """
+        {SOFTWARE}/bagel4_cli --in {input.fasta} --out {output}
+        """
+
