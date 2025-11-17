@@ -154,3 +154,16 @@ rule orffinder:
         """
         {SOFTWARE}/orffinder -in {input.fasta} -min 75 -start ATG -out {output}
         """
+# -----------------------------------------------------------
+# Promoter prediction – BTSSfinder
+# -----------------------------------------------------------
+
+rule btssfinder:
+    input:
+        fasta=f"{DATASET}/{{sample}}.fasta"
+    output:
+        f"{OUTDIR}/promoters/{{sample}}.promoters"
+    shell:
+        """
+        {SOFTWARE}/BTSSfinder -i {input.fasta} -o {output}
+        """
