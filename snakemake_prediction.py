@@ -141,3 +141,16 @@ rule fgenesb:
         {SOFTWARE}/FGENESB -i {input.fasta} -o {output.genes} --operons {output.operons}
         """
 
+# -----------------------------------------------------------
+# ORF Finder
+# -----------------------------------------------------------
+
+rule orffinder:
+    input:
+        fasta=f"{DATASET}/{{sample}}.fasta"
+    output:
+        f"{OUTDIR}/orfs/{{sample}}.orfs"
+    shell:
+        """
+        {SOFTWARE}/orffinder -in {input.fasta} -min 75 -start ATG -out {output}
+        """
