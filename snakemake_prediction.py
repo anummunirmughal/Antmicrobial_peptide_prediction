@@ -195,34 +195,70 @@ rule bagel4:
         """
         {SOFTWARE}/bagel4_cli --in {input.fasta} --out {output}
         """
-
 # -----------------------------------------------------------
-# GGDC MANUAL STEP (only placeholder)
+# GGDC MANUAL STEP (using provided URL https://ggdc.dsmz.de/distcalc2.php)
 # -----------------------------------------------------------
 
 rule ggdc_manual:
+    input:
+        expand(f"{DATASET}/{{sample}}.fasta", sample=GENOMES)
     output:
-        f"{OUTDIR}/ggdc/README_GGDC_manual_step.txt"
+        zipfile = f"{OUTDIR}/ggdc/FASTA_for_GGDC.zip",
+        readme  = f"{OUTDIR}/ggdc/README_GGDC_manual_step.txt"
     run:
-        with open(output[0], "w") as f:
+        import zipfile, os
+
+        os.makedirs(f"{OUTDIR}/ggdc", exist_ok=True)
+
+        # Create ZIP of all genomes for easy upload
+        with zipfile.ZipFile(output.zipfile, 'w') as z:
+            for f in input:
+                z.write(f, arcname=os.path.basename(f))
+
+        # Write detailed instructions
+        with open(output.readme, "w") as f:
             f.write(
 """
 GGDC MANUAL STEP REQUIRED
-==========================
+=====================================
 
-The GGDC (Genome-to-Genome Distance Calculator) is an online server.
+Please submit the FASTA files to the GGDC calculator:
 
-1. Upload these FASTA files:
-   /home/anum/microbial_genome_analysis/dataset/*.fasta
+   URL: https://ggdc.dsmz.de/distcalc2.php
 
-2. Generate DDH / distance results.
+HOW TO SUBMIT:
+----------------
+1. Visit the GGDC page above.
+2. Upload the file:
 
-3. Save downloaded files into:
-   /home/anum/microbial_genome_analysis/ggdc/
+       FASTA_for_GGDC.zip
+       (automatically created by Snakemake)
 
-Snakemake will detect the directory as completed.
+   Located at:
+       /home/anum/microbial_genome_analysis/ggdc/FASTA_for_GGDC.zip
+
+3. No parameters are required — simply click SUBMIT.
+
+4. Download the RESULTS package after GGDC finishes processing.
+
+5. Save the downloaded results (ZIP or TXT) into:
+
+       /home/anum/microbial_genome_analysis/ggdc/
+
+After placing the results files in the directory above, Snakemake
+will detect GGDC as complete and proceed to the next step.
 """
             )
+
+        print("\n==========================")
+        print(" GGDC Manual Step Needed ")
+        print("==========================")
+        print(f"Upload this file to GGDC:")
+        print(f"   {output.zipfile}")
+        print("Then place the downloaded GGDC results into:")
+        print(f"   {OUTDIR}/ggdc/")
+        print("==========================\n")
+
 # -----------------------------------------------------------
 # MATLAB MODEL (after all bacteriocin files exist)
 # -----------------------------------------------------------
