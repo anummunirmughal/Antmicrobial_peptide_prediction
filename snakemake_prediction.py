@@ -38,3 +38,15 @@ rule all:
         f"{OUTDIR}/ggdc/README_GGDC_manual_step.txt",
         f"{OUTDIR}/model/model_output.txt"
 
+# -----------------------------------------------------------
+# CREATE OUTPUT DIRECTORIES
+# -----------------------------------------------------------
+
+rule make_dirs:
+    output:
+        touch(f"{OUTDIR}/directories_created.txt")
+    run:
+        import os
+        for d in ["fgenesb","orfs","promoters","p2cs","bagel4","ggdc","model","scripts"]:
+            os.makedirs(f"{OUTDIR}/{d}", exist_ok=True)
+
