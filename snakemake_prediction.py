@@ -24,3 +24,17 @@ GENOMES = [
     "Corynebacterium_amycolatum",
     "Streptococcus_mitis"
 ]
+# -----------------------------------------------------------
+# RULE ALL
+# -----------------------------------------------------------
+
+rule all:
+    input:
+        expand(f"{OUTDIR}/fgenesb/{{sample}}.genes", sample=GENOMES),
+        expand(f"{OUTDIR}/orfs/{{sample}}.orfs", sample=GENOMES),
+        expand(f"{OUTDIR}/promoters/{{sample}}.promoters", sample=GENOMES),
+        expand(f"{OUTDIR}/p2cs/{{sample}}.p2cs", sample=GENOMES),
+        expand(f"{OUTDIR}/bagel4/{{sample}}.bacteriocins", sample=GENOMES),
+        f"{OUTDIR}/ggdc/README_GGDC_manual_step.txt",
+        f"{OUTDIR}/model/model_output.txt"
+
