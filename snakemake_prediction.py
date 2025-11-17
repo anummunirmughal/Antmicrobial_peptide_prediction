@@ -125,3 +125,19 @@ disp("Model simulation complete.");
 '''
         with open(output[0], "w") as f:
             f.write(script)
+# -----------------------------------------------------------
+# FGenesB
+# -----------------------------------------------------------
+
+rule fgenesb:
+    input:
+        fasta = f"{DATASET}/{{sample}}.fasta",
+        dirs  = f"{OUTDIR}/directories_created.txt"
+    output:
+        genes   = f"{OUTDIR}/fgenesb/{{sample}}.genes",
+        operons = f"{OUTDIR}/fgenesb/{{sample}}.operons"
+    shell:
+        """
+        {SOFTWARE}/FGENESB -i {input.fasta} -o {output.genes} --operons {output.operons}
+        """
+
