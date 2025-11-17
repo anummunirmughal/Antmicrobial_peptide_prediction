@@ -223,3 +223,17 @@ The GGDC (Genome-to-Genome Distance Calculator) is an online server.
 Snakemake will detect the directory as completed.
 """
             )
+# -----------------------------------------------------------
+# MATLAB MODEL (after all bacteriocin files exist)
+# -----------------------------------------------------------
+
+rule run_model:
+    input:
+        bagels = expand(f"{OUTDIR}/bagel4/{{sample}}.bacteriocins", sample=GENOMES),
+        script = f"{OUTDIR}/scripts/bacteriocin_model.m"
+    output:
+        f"{OUTDIR}/model/model_output.txt"
+    shell:
+        """
+        matlab -nodisplay -nosplash -r "run('{MATLAB_SCRIPT}'); exit"
+        """
