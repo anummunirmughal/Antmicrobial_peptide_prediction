@@ -1,7 +1,11 @@
 ###############################################
-# Full Snakemake Pipeline: Bacteriocin Discovery
-# Corrected for VSCode / Pylance (no indentation errors)
+# Snakemake Pipeline for Bacteriocin Discovery
+# FULL PIPELINE – ONE FILE
 ###############################################
+
+# -----------------------------------------------------------
+# CONFIGURATION
+# -----------------------------------------------------------
 
 SOFTWARE = "/home/anum/software"
 DATASET  = "/home/anum/microbial_genome_analysis/dataset"
@@ -20,7 +24,6 @@ GENOMES = [
     "Corynebacterium_amycolatum",
     "Streptococcus_mitis"
 ]
-
 # -----------------------------------------------------------
 # RULE ALL
 # -----------------------------------------------------------
@@ -35,7 +38,6 @@ rule all:
         f"{OUTDIR}/ggdc/README_GGDC_manual_step.txt",
         f"{OUTDIR}/model/model_output.txt"
 
-
 # -----------------------------------------------------------
 # CREATE OUTPUT DIRECTORIES
 # -----------------------------------------------------------
@@ -47,7 +49,6 @@ rule make_dirs:
         import os
         for d in ["fgenesb","orfs","promoters","p2cs","bagel4","ggdc","model","scripts"]:
             os.makedirs(f"{OUTDIR}/{d}", exist_ok=True)
-
 
 # -----------------------------------------------------------
 # WRITE MATLAB MODEL SCRIPT AUTOMATICALLY
@@ -124,8 +125,6 @@ disp("Model simulation complete.");
 '''
         with open(output[0], "w") as f:
             f.write(script)
-
-
 # -----------------------------------------------------------
 # FGenesB
 # -----------------------------------------------------------
@@ -142,7 +141,6 @@ rule fgenesb:
         {SOFTWARE}/FGENESB -i {input.fasta} -o {output.genes} --operons {output.operons}
         """
 
-
 # -----------------------------------------------------------
 # ORF Finder
 # -----------------------------------------------------------
@@ -156,8 +154,6 @@ rule orffinder:
         """
         {SOFTWARE}/orffinder -in {input.fasta} -min 75 -start ATG -out {output}
         """
-
-
 # -----------------------------------------------------------
 # Promoter prediction – BTSSfinder
 # -----------------------------------------------------------
@@ -171,8 +167,6 @@ rule btssfinder:
         """
         {SOFTWARE}/BTSSfinder -i {input.fasta} -o {output}
         """
-
-
 # -----------------------------------------------------------
 # P2CS – two-component system identification
 # -----------------------------------------------------------
@@ -201,10 +195,8 @@ rule bagel4:
         """
         {SOFTWARE}/bagel4_cli --in {input.fasta} --out {output}
         """
-
-
 # -----------------------------------------------------------
-# GGDC MANUAL STEP (using provided URL)
+# GGDC MANUAL STEP (using provided URL https://ggdc.dsmz.de/distcalc2.php)
 # -----------------------------------------------------------
 
 rule ggdc_manual:
@@ -218,36 +210,54 @@ rule ggdc_manual:
 
         os.makedirs(f"{OUTDIR}/ggdc", exist_ok=True)
 
-        # Create ZIP of all genomes
+        # Create ZIP of all genomes for easy upload
         with zipfile.ZipFile(output.zipfile, 'w') as z:
             for f in input:
                 z.write(f, arcname=os.path.basename(f))
 
-        # Write README instructions
+        # Write detailed instructions
         with open(output.readme, "w") as f:
             f.write(
-"""GGDC MANUAL STEP REQUIRED
+"""
+GGDC MANUAL STEP REQUIRED
 =====================================
 
-Please submit the FASTA files to GGDC:
+Please submit the FASTA files to the GGDC calculator:
 
    URL: https://ggdc.dsmz.de/distcalc2.php
 
-1. Upload this ZIP file:
-   {}
-2. No parameters are required.
-3. Download results and save them into:
-   {}
-""".format(output.zipfile, f"{OUTDIR}/ggdc/")
+HOW TO SUBMIT:
+----------------
+1. Visit the GGDC page above.
+2. Upload the file:
+
+       FASTA_for_GGDC.zip
+       (automatically created by Snakemake)
+
+   Located at:
+       /home/anum/microbial_genome_analysis/ggdc/FASTA_for_GGDC.zip
+
+3. No parameters are required — simply click SUBMIT.
+
+4. Download the RESULTS package after GGDC finishes processing.
+
+5. Save the downloaded results (ZIP or TXT) into:
+
+       /home/anum/microbial_genome_analysis/ggdc/
+
+After placing the results files in the directory above, Snakemake
+will detect GGDC as complete and proceed to the next step.
+"""
             )
 
         print("\n==========================")
         print(" GGDC Manual Step Needed ")
         print("==========================")
-        print(f"Upload this file to GGDC: {output.zipfile}")
-        print(f"Then place downloaded results into: {OUTDIR}/ggdc/")
+        print(f"Upload this file to GGDC:")
+        print(f"   {output.zipfile}")
+        print("Then place the downloaded GGDC results into:")
+        print(f"   {OUTDIR}/ggdc/")
         print("==========================\n")
-
 
 # -----------------------------------------------------------
 # MATLAB MODEL (after all bacteriocin files exist)
