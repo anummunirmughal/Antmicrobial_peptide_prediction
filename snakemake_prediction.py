@@ -196,3 +196,30 @@ rule bagel4:
         {SOFTWARE}/bagel4_cli --in {input.fasta} --out {output}
         """
 
+# -----------------------------------------------------------
+# GGDC MANUAL STEP (only placeholder)
+# -----------------------------------------------------------
+
+rule ggdc_manual:
+    output:
+        f"{OUTDIR}/ggdc/README_GGDC_manual_step.txt"
+    run:
+        with open(output[0], "w") as f:
+            f.write(
+"""
+GGDC MANUAL STEP REQUIRED
+==========================
+
+The GGDC (Genome-to-Genome Distance Calculator) is an online server.
+
+1. Upload these FASTA files:
+   /home/anum/microbial_genome_analysis/dataset/*.fasta
+
+2. Generate DDH / distance results.
+
+3. Save downloaded files into:
+   /home/anum/microbial_genome_analysis/ggdc/
+
+Snakemake will detect the directory as completed.
+"""
+            )
